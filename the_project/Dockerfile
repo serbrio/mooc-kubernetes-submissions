@@ -1,12 +1,14 @@
-FROM node:alpine
+FROM ruby:3 AS build-stage
 
-WORKDIR /usr/src/app
+WORKDIR /usr/app
 
-COPY package* ./
-
-RUN npm ci
+RUN gem install jekyll jekyll-environment-variables
 
 COPY . .
 
-CMD ["npm", "start"]
+ENV TEST_VAR=5055
 
+RUN jekyll build 
+
+FROM nginx:1.19-alpine
+COPY --from=build-stage /usr/app/_site/ /usr/share/nginx/html
