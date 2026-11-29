@@ -1,0 +1,4 @@
+tort: Cheesecake
+
+plugins:
+  - jekyll-environment-variables 

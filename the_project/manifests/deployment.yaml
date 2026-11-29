@@ -14,5 +14,5 @@ spec:
     spec:
       containers:
         - name: todo-app 
-          image: todo-app
-          imagePullPolicy: Never 
+          image: todo-app:v0.1
+          imagePullPolicy: IfNotPresent
