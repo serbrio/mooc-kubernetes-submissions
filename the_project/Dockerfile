@@ -6,7 +6,7 @@ RUN gem install jekyll jekyll-environment-variables
 
 COPY . .
 
-ENV TEST_VAR=5055
+ENV BUILD_STAGE_VAR="Image building stage var"
 
 RUN jekyll build 
 

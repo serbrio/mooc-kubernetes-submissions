@@ -1,4 +1,4 @@
-tort: Cheesecake
+conf_yml_var: config_yml_variable 
 
 plugins:
   - jekyll-environment-variables 
