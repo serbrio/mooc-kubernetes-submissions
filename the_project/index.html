@@ -1,5 +1,5 @@
 ---
-sort: Marble Apples
+page_var: page_variable 
 ---
 
 <!DOCTYPE html>
@@ -10,7 +10,8 @@ sort: Marble Apples
   </head>
   <body>
 	  <h1>Hello World!</h1>
-	  <p>ENV TEST_VAR: {{ site.env.TEST_VAR }}</p>
-	  <p>Sort: {{ page.sort }}, Tort: {{ site.tort }}</p>
+	  <p>ENV BUILD_STAGE_VAR: {{ site.env.BUILD_STAGE_VAR }}</p>
+	  <p>Page var: {{ page.page_var }} <br>Site (_config.yml) var: {{ site.conf_yml_var }}</p>
+	  <p>CONTAINER_START_VAR: {{ site.env.CONTAINER_START_VAR }} (empty because available for nginx container layer and not for jekyll)</p>
   </body>
 </html>

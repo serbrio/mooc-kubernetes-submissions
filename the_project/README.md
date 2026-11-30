@@ -1,10 +1,10 @@
 # The project app
 
 Build image:
-> docker build -t todo-app:v0.1 .
+> docker build -t todo-app:v0.3 .
 
 Import local image to be able to use it locally:
-> k3d image import todo-app:v0.1
+> k3d image import todo-app:v0.3
 
 Deploy application:
 > kubectl apply -f manifests/deployment.yaml
