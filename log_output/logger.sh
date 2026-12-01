@@ -1,21 +1,29 @@
-#!/bin/bash
+#!/bin/sh
 
-
-uuid_generator () {
+string_generator () {
   local string
-  local uuid
-  string="$(tr -dc [:lower:][:digit:] < /dev/urandom | head -c 32)"
-  uuid="${string:0:8}-${string:8:4}-${string:12:4}-${string:16:4}-${string:20}"
-  echo $uuid
+  string="$(tr -dc [:lower:][:digit:] < /dev/urandom | head -c $1)"
+  echo $string
 }
 
-UUID="$(uuid_generator)"
+uuid_generator () {
+  local uuid=''
+  for arg in $@; do
+    uuid=${uuid}-$(string_generator $arg)
+  done
+  result=$(echo $uuid | cut -c 2-)
+  echo $result
+}
+
+UUID="$(uuid_generator 8 4 4 4 12)"
 
 logger () {
   while true; do
-	  echo "$(date -I'seconds'): $UUID"
+    log_output="$(date -I'seconds'): $UUID"
+    echo $log_output # log to stdout
+    echo $log_output > $1 # save log to file
     sleep 5;
   done
 }
 
-logger
+logger $1  

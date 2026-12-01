@@ -1,24 +1,21 @@
 # Log output app
 
+Recreate cluster (after it was deleted):
+> k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
+
 Build image:
-> docker build -t log-output-app .
+> docker build -t log-output-app:v1 .
 
 Import local image to be able to use it locally:
-> k3d image import log-output-app
-
-## Manual deployment
+> k3d image import log-output-app:v1
 
 Deploy application:
-> kubectl create deployment log-output-dep --image=log-output-app
-
-Edit imagePullPolicy from default 'Always' to 'IfNotPresent'\
-to allow the local image to be used:
-> kubectl edit deployment log-output-dep
-
-## Deployment using deployment.yaml
-
 > kubectl apply -f manifests/deployment.yaml
 
-## Checkup
-Confirm the app is running in cluster:
-> kubectl logs log-output-...
+Deploy service:
+> kubectl apply -f manifests/service.yaml
+
+Deploy ingress:
+> kubectl apply -f manifests/ingress.yaml
+
+Access log-output-app via http://localhost:8081
