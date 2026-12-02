@@ -15,4 +15,10 @@ Deploy application:
 Deploy service:
 > kubectl apply -f manifests/service.yaml
 
-Access todo-app via http://localhost:8082
+Delete log-output-app's ingress, so that there is no interference:
+> kubectl delete ingress log-output-ingress
+
+Deploy ingress for the project (todo-app):
+> kubectl apply -f manifests/ingress.yaml
+
+Access todo-app via http://localhost:8081
