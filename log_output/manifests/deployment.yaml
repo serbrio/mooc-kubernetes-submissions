@@ -12,7 +12,19 @@ spec:
       labels:
         app: log-output-dep 
     spec:
+      volumes:
+        - name: shared-files
+          emptyDir: {}
       containers:
-        - name: log-output-app 
-          image: log-output-app:v1
-          imagePullPolicy: IfNotPresent 
+        - name: string-generator-app 
+          image: string-generator-app:v1
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/app/files
+        - name: string-responder-app
+          image: string-responder-app:v1
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/local/apache2/htdocs
