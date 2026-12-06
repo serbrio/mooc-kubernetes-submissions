@@ -1,0 +1,2 @@
+<!--#include file="./files/log.txt" -->.<br />
+Ping / Pongs: <!--#include file="./files/pong.txt" -->
