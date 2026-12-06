@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: log-output-dep
+spec:
+  replicas: 1 
+  selector:
+    matchLabels:
+      app: log-output-dep 
+  template:
+    metadata:
+      labels:
+        app: log-output-dep 
+    spec:
+      volumes:
+        - name: shared-files
+          persistentVolumeClaim:
+            claimName: log-output-claim 
+      containers:
+        - name: string-generator-app 
+          image: string-generator-app:v3
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/app/files
+        - name: string-responder-app
+          image: string-responder-app:v3
+          imagePullPolicy: IfNotPresent
+          volumeMounts:
+            - name: shared-files
+              mountPath: /usr/local/apache2/htdocs/files
