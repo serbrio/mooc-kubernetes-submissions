@@ -21,7 +21,7 @@ logger () {
   while true; do
     log_output="$(date -I'seconds'): $UUID"
     echo $log_output # log to stdout
-    echo $log_output > $1 # save log to file
+    echo -n $log_output > $1 # save log to file
     sleep 5;
   done
 }
