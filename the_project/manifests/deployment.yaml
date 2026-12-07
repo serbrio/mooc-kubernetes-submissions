@@ -16,6 +16,3 @@ spec:
         - name: todo-app 
           image: todo-app:v0.3
           imagePullPolicy: IfNotPresent
-          env:
-            - name: CONTAINER_START_VAR
-              value: "Hello from the environment (CONTAINER_START_VAR)"
