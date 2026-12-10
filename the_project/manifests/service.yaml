@@ -5,8 +5,8 @@ metadata:
 spec:
   type: ClusterIP 
   selector:
-    app: todo-dep # This is the app as declared in the deployment.
+    app: todo # This is the app as declared in the deployment.
   ports:
     - port: 2345
       protocol: TCP
-      targetPort: 80 # the port the container listens on
+      targetPort: 3000 # the port the response container listens on

@@ -1,0 +1,31 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: todo-dep
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: todo 
+  template:
+    metadata:
+      labels:
+        app: todo
+    spec:
+      volumes:
+        - name: shared-image
+          persistentVolumeClaim: 
+            claimName: image-claim
+      containers:
+        - name: image-finder 
+          image: image-finder-app:v0.1
+          volumeMounts:
+            - name: shared-image
+              mountPath: /usr/src/app/files
+          imagePullPolicy: IfNotPresent
+        - name: image-response
+          image: image-response-app:v0.1
+          volumeMounts:
+            - name: shared-image
+              mountPath: /usr/src/app/files
+          imagePullPolicy: IfNotPresent
