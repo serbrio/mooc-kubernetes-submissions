@@ -2,6 +2,7 @@ const Koa = require('koa')
 const path = require('path')
 const fs = require('fs')
 const http = require('http')
+const view = require('koa-view')
 
 const app = new Koa()
 const PORT = process.env.PORT || 3000
@@ -38,6 +39,8 @@ const writeStartTime = (timeObj) => {
   });
 }
 
+app.use(view(publicDirectory));
+
 app.use(async ctx => {
   // console.log('Request url:', ctx.url)
   if (ctx.path.includes('favicon.ico')) return
@@ -62,17 +65,15 @@ app.use(async ctx => {
     requestImageFinder() // Make image-finder find a new image.
     startTime.dateObj = currentTime // Update the start time variable: new image - new start time.
     writeStartTime(currentTime) // Update the start time file with the current time.
-    const html = await fs.promises.readFile(path.join(publicDirectory, 'image-not-found.html'), 'utf8')
+    await ctx.render('image-not-found')
     ctx.type = 'html'
-    ctx.body = html
     ctx.status = 404  
     return
   }
   // If the image file is found, return it as a base64-encoded string in an HTML response.
-  const base64Image = imageBuffer.toString('base64')
-  const html = await fs.promises.readFile(path.join(publicDirectory, 'index.html'), 'utf8')
+  const base64Image = imageBuffer.toString('base64');
+  await ctx.render('index', { base64Image: base64Image });
   ctx.type = 'html'
-  ctx.body = html.replace('<%= base64Image %>', base64Image)
   ctx.status = 200
 
   // Check if the start time was more than 10 minutes ago.
