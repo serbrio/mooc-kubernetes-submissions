@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block todoinput %}
+<img src="data:image/jpeg;base64,{{base64Image}}" style="width:30%;" alt="No image available" />
+<p style="font-size:1vw;"><br>DevOps and Telepathy with Kubernetes</p>
+
+<form action="/action_page.php">
+<div class="container mt-3" >
+  <div class="input-group mb-3">
+    <input type="text" class="form-control" id="todoinput" name="todoinput"
+    placeholder="Enter a new todo (max 140 chars)" maxlength="140" required
+    style="font-size:1vw;">
+    <button class="btn btn-success" type="submit" style="font-size:1vw;">Send</button> 
+  </div>
+</div>
+</form>
+{% endblock %}

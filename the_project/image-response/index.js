@@ -15,6 +15,8 @@ const startTimePath = path.join(directory, 'start_time.txt')
 const startTime = {dateObj: null}
 const imgFinderPath = `http://localhost:${IMG_FINDER_PORT}`
 
+const TODOS = ["First todo", "Second one", "The last, the third one"]
+
 const getFile = async (path) => new Promise(res => {
   fs.readFile(path, (err, buffer) => {
     if (err) {
@@ -72,7 +74,7 @@ app.use(async ctx => {
   }
   // If the image file is found, return it as a base64-encoded string in an HTML response.
   const base64Image = imageBuffer.toString('base64');
-  await ctx.render('index', { base64Image: base64Image });
+  await ctx.render('todos', {base64Image: base64Image, todos: TODOS});
   ctx.type = 'html'
   ctx.status = 200
 

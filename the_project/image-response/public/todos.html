@@ -1,0 +1,13 @@
+{% extends "todo-input.html" %}
+
+{% block todos %}
+<h3 style="font-size:2vw; padding: 10px">Todos</h3>
+
+<ul class="list-group" style="text-align: left; padding: 10px">
+    {% for todo in todos %}
+        <li class="list-group-item">{{ todo }}</li>
+    {% else %}
+        <li class="list-group-item">Todo list is empty.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
