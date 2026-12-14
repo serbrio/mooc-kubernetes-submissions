@@ -1,2 +1,2 @@
 <!--#include file="./files/log.txt" -->.<br />
-Ping / Pongs: <!--#include file="./files/pong.txt" -->
+Ping / Pongs: <!--#exec cmd="wget -qO - http://ping-pong-svc:2345/pings" -->
