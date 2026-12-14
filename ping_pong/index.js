@@ -15,14 +15,22 @@ function saveCounterNewFile(counter) {
 
 // Save counter to file when the server starts
 // only if the file does not exist.
+/*
 if (!fs.existsSync(filePath)) {
   saveCounterNewFile(counter)
 }
+*/
 
 app.get('/pingpong', (req, res) => {
   counter++;
-  saveCounterNewFile(counter);
+  // saveCounterNewFile(counter);
   res.send("pong " + counter);
+})
+
+app.get('/pings', (req, res) => {
+  counter++;
+  // saveCounterNewFile(counter);
+  res.send(counter.toString());
 })
 
 app.listen(PORT, () => {

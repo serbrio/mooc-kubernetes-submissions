@@ -9,22 +9,22 @@ Build image:
 Import local image to be able to use it locally:
 > k3d image import ping-pong-app:v7
 
-Deploy application:
-> kubectl apply -f manifests/deployment-persistent.yaml
+Deploy application (without persistent volume attached):
+> kubectl apply -f manifests/deployment.yaml
 
 Deploy service:
 > kubectl apply -f manifests/service.yaml
 
-Deploy ingress (which is shared with log-output-app):
+Deploy ingress if not yet deployed (which is shared with log-output-app):
 > kubectl apply -f ../log_output/manifests/ingress.yaml
 
-Access log-output-app via http://localhost:8081/pingpong
+Access ping-pong-app via http://localhost:8081/pingpong
+Access log-output-app via http://localhost:8081/
 
 Check logs:
 > kubectl logs ping-pong-dep-...
 
-Check persistent volume files:
-> docker exec k3d-k3s-default-agent-0 ls /tmp/kube/ \
-> docker exec k3d-k3s-default-agent-0 cat /tmp/kube/pong.txt
+Check persistent volume files (that ping-pong-app does not write/update any):
+> docker exec k3d-k3s-default-agent-0 ls /tmp/kube/
 
 How to start log-output-app, see the following [readme](../log_output/README.md).
