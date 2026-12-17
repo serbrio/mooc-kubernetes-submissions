@@ -14,7 +14,10 @@ Import local images to be able to use it locally:
 Restart deployment after new image(s) imported:
 > kubectl rollout restart deployment todo-dep
 
-Access todo-app via http://localhost:8081
+Redeploy ingress as it has been changed:
+> kubectl apply -f manifests/ingress.yaml
+
+Access todo app via http://localhost:8081
 
 Check logs:
 > kubectl logs todo-dep-... image-finder \
@@ -24,12 +27,16 @@ Check persistent volume files:
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/ \
 > docker exec k3d-k3s-default-agent-0 cat /tmp/kube/start_time.txt
 
+How to start todo-backend app, see the following [readme](../todo_backend/README.md).
+
 ### Might be useful
 
 Delete persistent volume claims of other apps using the same pv:
 > kubectl delete pvc log-output-claim
 
-Delete and redeploy old persistent volume (might be usefull for rebound):
+Delete and redeploy old persistent volume (might be usefull for rebound)
+(PV is needed for communication between image-finder and image-response, 
+communication between todo and todo-backend is through HTTP though)::
 > kubectl delete pv example-pv \
 > kubectl apply -f ../cluster-administration/persistentvolume.yaml
 
@@ -39,7 +46,8 @@ Alternatively for persistent volume rebound, delete the entire "claimRef" block:
 Delete log-output-app's ingress, so that there is no interference:
 > kubectl delete ingress log-output-ingress
 
-Deploy application:
+Deploy application
+(with persistent volume for communication between image-finder and image-response):
 > kubectl apply -f manifests/deployment-persistent.yaml
 
 Deploy service:
@@ -48,5 +56,60 @@ Deploy service:
 Deploy persistent volume claim:
 > kubectl apply -f manifests/persistentvolumeclaim.yaml
 
-Deploy ingress for the project (todo-app):
+Deploy ingress for the project (todo app):
 > kubectl apply -f manifests/ingress.yaml
+
+---
+***Note.***
+
+In ingress, for the same host we use *pathType* of the same kind (both *Prefix* or both *Exact*), \
+so that ingress passes requests to different services according to the path.
+
+So that the following configuration:
+```
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: todo-svc
+            port:
+              number: 2345
+      - path: /todos
+        pathType: Prefix
+        backend:
+          service:
+            name: todo-backend-svc
+            port:
+              number: 2345
+```
+passes requests like so:
+```
+ /           -> todo-svc
+ /any        -> todo-svc
+ /any/any    -> todo-svc
+ /todos      -> todo-backend-svc
+ /todosANY   -> 404
+ /todos/some -> 404
+```
+
+Configuration shown below seems to not work the same way, though should according to the [documentation](https://kubernetes.io/docs/concepts/services-networking/ingress/#multiple-matches).
+
+
+```
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: todo-svc
+            port:
+              number: 2345
+      - path: /todos
+        pathType: Exact
+        backend:
+          service:
+            name: todo-backend-svc
+            port:
+              number: 2345
+```
