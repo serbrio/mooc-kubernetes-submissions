@@ -12,10 +12,10 @@ const directory = path.join('/', 'usr', 'src', 'app', 'files')
 const publicDirectory = path.join('/', 'usr', 'src', 'app', 'public')
 const imgFilePath = path.join(directory, 'image.jpg')
 const startTimePath = path.join(directory, 'start_time.txt')
-const startTime = {dateObj: null}
-const imgFinderPath = `http://localhost:${IMG_FINDER_PORT}`
 
-const TODOS = ["First todo", "Second one", "The last, the third one"]
+const startTime = {dateObj: null}
+const imgFinderUrl = `http://localhost:${IMG_FINDER_PORT}`
+const todosUrl = `http://todo-backend-svc:2345/todos`
 
 const getFile = async (path) => new Promise(res => {
   fs.readFile(path, (err, buffer) => {
@@ -28,9 +28,24 @@ const getFile = async (path) => new Promise(res => {
 })
 
 const requestImageFinder = () => {
-  http.get(imgFinderPath, (res) => { 
+  http.get(imgFinderUrl, (res) => { 
     console.log(`Requested image-finder, response: ${res.statusCode}`);
   })
+}
+
+async function requestTodos(path) {
+  try {
+    const response = await fetch(path);
+    if (!response.ok) {
+      throw new Error(`Response status: ${response.status}`);
+    }
+
+    const result = await response.json();
+    // console.log(`requestTodos func result: ${JSON.stringify(result)}`);
+    return result
+  } catch (error) {
+    console.error(error.message);
+  }
 }
 
 const writeStartTime = (timeObj) => {
@@ -39,6 +54,11 @@ const writeStartTime = (timeObj) => {
       console.log(`FAILED TO WRITE FILE ${startTimePath}`, '----------------', err);
     }
   });
+}
+
+function updateStartTime(currentTime) {
+  startTime.dateObj = currentTime; // Update the start time variable: new image - new start time.
+  writeStartTime(currentTime); // Update the start time file with the current time.
 }
 
 app.use(view(publicDirectory));
@@ -52,7 +72,7 @@ app.use(async ctx => {
   // If the start time is not set (is null), try to read it from the file system. 
   if (!startTime.dateObj) {
     const dateBuffer = await getFile(startTimePath)
-    // If file found, save start time from the file into the startTime variable.
+    // If start time file found, save its value into the startTime variable.
     if (dateBuffer) {
       startTime.dateObj = new Date(dateBuffer.toString())
     }
@@ -65,15 +85,19 @@ app.use(async ctx => {
   // If the image file is not found on the file system, return a 404 response.
   if (!imageBuffer) { 
     requestImageFinder() // Make image-finder find a new image.
-    startTime.dateObj = currentTime // Update the start time variable: new image - new start time.
-    writeStartTime(currentTime) // Update the start time file with the current time.
+    updateStartTime(currentTime) // Update start time variable and file.
     await ctx.render('image-not-found')
     ctx.type = 'html'
     ctx.status = 404  
     return
   }
-  // If the image file is found, return it as a base64-encoded string in an HTML response.
+  // If the image file is found:
+  // get todos from todo-backend
+  const TODOS = await requestTodos(todosUrl) 
+  // console.log(`FROM app.use --- JSON.stringify(TODOS): ${JSON.stringify(TODOS)}`)
+  // convert image to a base64-encoded string
   const base64Image = imageBuffer.toString('base64');
+  // pass base64Image and TODOS to render
   await ctx.render('todos', {base64Image: base64Image, todos: TODOS});
   ctx.type = 'html'
   ctx.status = 200
@@ -81,8 +105,7 @@ app.use(async ctx => {
   // Check if the start time was more than 10 minutes ago.
   if (startTime.dateObj && (currentTime - startTime.dateObj) > 600000) {
     requestImageFinder() // Make image-finder find a new image.
-    startTime.dateObj = currentTime // Update the start time variable: new image - new start time.
-    writeStartTime(currentTime); // Update the start time file with the current time.
+    updateStartTime(currentTime) // Update start time variable and file.
   }
 });
 

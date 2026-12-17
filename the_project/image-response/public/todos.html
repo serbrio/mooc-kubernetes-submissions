@@ -5,7 +5,9 @@
 
 <ul class="list-group" style="text-align: left; padding: 10px">
     {% for todo in todos %}
-        <li class="list-group-item">{{ todo }}</li>
+        {% if todo.todo %}
+            <li class="list-group-item">{{ todo.todo }}</li>
+        {% endif %}
     {% else %}
         <li class="list-group-item">Todo list is empty.</li>
     {% endfor %}
