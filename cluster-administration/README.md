@@ -1,5 +1,8 @@
 # Cluster administration
 
+Create namespace "project":
+> kubectl apply -f ./namespace-project.yaml
+
 Create namespace "exercises":
 > kubectl apply -f ./namespace-exercises.yaml
 
