@@ -24,3 +24,4 @@
 - [2.2](https://github.com/serbrio/mooc-kubernetes-submissions/tree/2.2/the_project)
 - [2.3](https://github.com/serbrio/mooc-kubernetes-submissions/tree/2.3/cluster-administration)
 - [2.4](https://github.com/serbrio/mooc-kubernetes-submissions/tree/2.4/cluster-administration)
+- [2.5](https://github.com/serbrio/mooc-kubernetes-submissions/tree/2.5/log_output)
