@@ -1,2 +1,4 @@
+file content: <!--#include file="./config/information.txt" --><br />
+env variable: MESSAGE=<!--#echo encoding="entity" var="MESSAGE" --><br />
 <!--#include file="./files/log.txt" -->.<br />
 Ping / Pongs: <!--#exec cmd="wget -qO - http://ping-pong-svc:2345/pings" -->
