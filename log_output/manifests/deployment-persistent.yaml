@@ -17,6 +17,12 @@ spec:
         - name: shared-files
           persistentVolumeClaim:
             claimName: log-output-claim 
+        - name: config
+          configMap:
+            name: log-config
+            items:
+            - key: "information.txt"
+              path: "information.txt"
       containers:
         - name: string-generator-app 
           image: string-generator-app:v3
@@ -30,3 +36,12 @@ spec:
           volumeMounts:
             - name: shared-files
               mountPath: /usr/local/apache2/htdocs/files
+            - name: config
+              mountPath: "/usr/local/apache2/htdocs/config"
+              readOnly: true
+          env:
+            - name: MESSAGE
+              valueFrom:
+                configMapKeyRef:
+                  name: log-config
+                  key: message
