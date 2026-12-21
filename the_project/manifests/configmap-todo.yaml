@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: todo-config
+  namespace: project
+data:
+  # property-like keys; each key maps to a simple value
+  todo_backend_port: "3001"
+  todos_string: '[{"id":1,"todo":"First todo"},{"id":2,"todo":"Second one"},{"id":3,"todo":"The third one"}]'
+
+  # file-like keys
