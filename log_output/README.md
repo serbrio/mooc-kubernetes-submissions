@@ -11,14 +11,21 @@ Import local images to be able to use them locally:
 > k3d image import string-generator-app:v3 \
 > k3d image import string-responder-app:v3
 
-Restart deployment after new image(s) imported:
-> kubectl rollout restart deployment log-output-dep
+Apply (create) configmap:
+> kubectl apply -f manifests/configmap.yaml
+
+Redeploy application:
+> kubectl apply -f manifests/deployment-persistent.yaml
 
 Access log-output-app via http://localhost:8081
 
 Check logs:
 > kubectl logs log-output-dep-... string-generator-app \
 > kubectl logs log-output-dep-... string-responder-app
+
+Execute commands in containers:
+> kubectl exec log-output-dep-... -c string-responder-app -- cat htdocs/config/information.txt
+> kubectl exec -t -i log-output-dep-... -c string-responder-app -- /bin/sh
 
 Check persistent volume files:
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/ \
