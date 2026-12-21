@@ -1,12 +1,17 @@
 const express = require('express')
 const app = express()
-const PORT = process.env.PORT || 3001
+const PORT = process.env.todo_backend_port || 3001
 
+const todosString = process.env.todos_string
+const TODOS = JSON.parse(todosString)
+
+/*
 const TODOS = [
   {id: 1, todo: "First todo"},
   {id: 2, todo: "Second one"},
   {id: 3, todo: "The third one"},
 ]
+*/
 
 app.get('/todos', (req, res) => {
   console.log(`GET -- Todos: ${JSON.stringify(TODOS)}`);
