@@ -11,11 +11,11 @@ Import local images to be able to use it locally:
 > k3d image import image-response-app:v0.1 \
 > k3d image import image-finder-app:v0.1
 
-Restart deployment after new image(s) imported:
-> kubectl rollout restart deployment todo-dep
+Apply (create) configmap:
+> kubectl apply -f manifests/configmap-todo.yaml
 
-Redeploy ingress as it has been changed:
-> kubectl apply -f manifests/ingress.yaml
+Redeploy application (after certain changes in demployment.yaml):
+> kubectl apply -f manifests/deployment-persistent.yaml
 
 Access todo app via http://localhost:8081
 
@@ -23,11 +23,15 @@ Check logs:
 > kubectl logs todo-dep-... image-finder \
 > kubectl logs todo-dep-... image-response
 
+Execute commands in containers:
+> kubectl exec todo-dep-... -c image-response -- printenv
+> kubectl exec todo-dep-... -c image-response -- nslookup todo-backend-svc
+
 Check persistent volume files:
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/ \
 > docker exec k3d-k3s-default-agent-0 cat /tmp/kube/start_time.txt
 
-How to start todo-backend app, see the following [readme](../todo_backend/README.md).
+How to redeploy todo-backend app, see the following [readme](../todo_backend/README.md).
 
 ### Might be useful
 

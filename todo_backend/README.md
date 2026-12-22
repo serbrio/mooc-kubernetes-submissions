@@ -9,13 +9,16 @@ Build image:
 Import local image to be able to use it locally:
 > k3d image import todo-backend:v1
 
-Deploy application (without persistent volume attached):
+Apply (create) configmap, if not yet created (which is shared with the project todo-app):
+> kubectl apply -f ../the_project/manifests/configmap-todo.yaml
+
+Redeploy application (after certain changes in demployment.yaml):
 > kubectl apply -f manifests/deployment.yaml
 
-Deploy service:
+Deploy service, if not yet deployed:
 > kubectl apply -f manifests/service.yaml
 
-Deploy ingress if not yet deployed (which is shared with the project todo-app):
+Deploy ingress, if not yet deployed (which is shared with the project todo-app):
 > kubectl apply -f ../the_project/manifests/ingress.yaml
 
 Access todo-backend via http://localhost:8081/todos \
@@ -24,10 +27,13 @@ Access the project todo app via http://localhost:8081/
 Check logs:
 > kubectl logs todo-backend-dep-...
 
+Execute commands in containers:
+> kubectl exec todo-backend-dep-... -- printenv
+
 Check persistent volume files (that todo-backend does not write/update any):
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/
 
-How to start todo application, see the following [readme](../the_project/README.md).
+How to redeploy todo application, see the following [readme](../the_project/README.md).
 
 ---
 ***Note.***
