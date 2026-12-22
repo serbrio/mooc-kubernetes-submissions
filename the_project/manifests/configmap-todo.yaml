@@ -7,5 +7,19 @@ data:
   # property-like keys; each key maps to a simple value
   todo_backend_port: "3001"
   todos_string: '[{"id":1,"todo":"First todo"},{"id":2,"todo":"Second one"},{"id":3,"todo":"The third one"}]'
+  todo_backend_path: "/todos"
+  todo_backend_service_host: "http://todo-backend-svc"
+  todo_backend_service_port: "2345"
+
+  shared_dir_path: "/usr/src/app/files"
+
+  image_response_port: "3000"
+  start_time_file_name: "start_time.txt"
+  image_response_templates_path: "/usr/src/app/public"
+  image_update_interval: "600000"
+
+  image_finder_port: "3001"
+  image_file_name: "image.jpg"
+  image_external_source_path: "https://picsum.photos/1200"
 
   # file-like keys
