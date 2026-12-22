@@ -24,9 +24,15 @@ spec:
             - name: shared-image
               mountPath: /usr/src/app/files
           imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: todo-config
         - name: image-response
           image: image-response-app:v0.1
           volumeMounts:
             - name: shared-image
               mountPath: /usr/src/app/files
           imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: todo-config

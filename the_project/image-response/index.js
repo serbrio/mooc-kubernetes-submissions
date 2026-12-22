@@ -3,19 +3,31 @@ const path = require('path')
 const fs = require('fs')
 const http = require('http')
 const view = require('koa-view')
-
 const app = new Koa()
-const PORT = process.env.PORT || 3000
-const IMG_FINDER_PORT = process.env.IMG_FINDER_PORT || 3001
 
-const directory = path.join('/', 'usr', 'src', 'app', 'files')
-const publicDirectory = path.join('/', 'usr', 'src', 'app', 'public')
-const imgFilePath = path.join(directory, 'image.jpg')
-const startTimePath = path.join(directory, 'start_time.txt')
+const PORT = process.env.image_response_port || 3000
+const IMAGE_UPDATE_INTERVAL = process.env.image_update_interval || 600000
+const IMAGE_FINDER_PORT = process.env.image_finder_port || 3001
+//const sharedDirPath = path.join('/', 'usr', 'src', 'app', 'files')
+const sharedDirPath = process.env.shared_dir_path
+//const templatesPath = path.join('./', 'public')
+const templatesPath = process.env.image_response_templates_path
+
+const imageFileName = process.env.image_file_name
+const imageFilePath = path.join(sharedDirPath, imageFileName)
+
+const startTimeFileName = process.env.start_time_file_name
+const startTimeFilePath = path.join(sharedDirPath, startTimeFileName)
 
 const startTime = {dateObj: null}
-const imgFinderUrl = `http://localhost:${IMG_FINDER_PORT}`
-const todosUrl = `http://todo-backend-svc:2345/todos`
+// As image-finder and image-response (this) apps reside in the same POD, 
+// we can use localhost + PORT to send requests between them 
+const imageFinderUrl = `http://localhost:${IMAGE_FINDER_PORT}`
+// const todosUrl = `http://todo-backend-svc:2345/todos`
+const todoBackendServiceHost = process.env.todo_backend_service_host
+const todoBackendServicePort = process.env.todo_backend_service_port
+const todoBackendPath = process.env.todo_backend_path
+const todosUrl = `${todoBackendServiceHost}:${todoBackendServicePort}${todoBackendPath}`
 
 const getFile = async (path) => new Promise(res => {
   fs.readFile(path, (err, buffer) => {
@@ -28,7 +40,7 @@ const getFile = async (path) => new Promise(res => {
 })
 
 const requestImageFinder = () => {
-  http.get(imgFinderUrl, (res) => { 
+  http.get(imageFinderUrl, (res) => { 
     console.log(`Requested image-finder, response: ${res.statusCode}`);
   })
 }
@@ -49,9 +61,9 @@ async function requestTodos(path) {
 }
 
 const writeStartTime = (timeObj) => {
-  fs.writeFile(startTimePath, timeObj.toISOString(), (err) => {
+  fs.writeFile(startTimeFilePath, timeObj.toISOString(), (err) => {
     if (err) {
-      console.log(`FAILED TO WRITE FILE ${startTimePath}`, '----------------', err);
+      console.log(`FAILED TO WRITE FILE ${startTimeFilePath}`, '----------------', err);
     }
   });
 }
@@ -61,7 +73,7 @@ function updateStartTime(currentTime) {
   writeStartTime(currentTime); // Update the start time file with the current time.
 }
 
-app.use(view(publicDirectory));
+app.use(view(templatesPath));
 
 app.use(async ctx => {
   // console.log('Request url:', ctx.url)
@@ -71,7 +83,7 @@ app.use(async ctx => {
   const currentTime = new Date();
   // If the start time is not set (is null), try to read it from the file system. 
   if (!startTime.dateObj) {
-    const dateBuffer = await getFile(startTimePath)
+    const dateBuffer = await getFile(startTimeFilePath)
     // If start time file found, save its value into the startTime variable.
     if (dateBuffer) {
       startTime.dateObj = new Date(dateBuffer.toString())
@@ -81,7 +93,7 @@ app.use(async ctx => {
     }
   }
   // Get the image.
-  const imageBuffer = await getFile(imgFilePath)
+  const imageBuffer = await getFile(imageFilePath)
   // If the image file is not found on the file system, return a 404 response.
   if (!imageBuffer) { 
     requestImageFinder() // Make image-finder find a new image.
@@ -103,7 +115,7 @@ app.use(async ctx => {
   ctx.status = 200
 
   // Check if the start time was more than 10 minutes ago.
-  if (startTime.dateObj && (currentTime - startTime.dateObj) > 600000) {
+  if (startTime.dateObj && (currentTime - startTime.dateObj) > IMAGE_UPDATE_INTERVAL) {
     requestImageFinder() // Make image-finder find a new image.
     updateStartTime(currentTime) // Update start time variable and file.
   }
