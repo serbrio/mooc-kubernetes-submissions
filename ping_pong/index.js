@@ -1,9 +1,36 @@
-const express = require('express')
+import express from 'express'
 const app = express()
-const fs = require('node:fs')
-const PORT = process.env.PORT || 3000
+// import fs from 'node:fs'
+import { Client } from 'pg'
 
-var counter = 0
+const PORT = process.env.pingpong_app_port || 3000
+// Get updated counter query: 'UPDATE pings SET counter=counter+1 RETURNING counter AS counter'
+const getUpdatedCounterQuery = process.env.get_updated_counter_query
+const postgresUser = process.env.postgres_user || "postgres"
+const postgresPassword = process.env.postgres_password
+const postgresPort = process.env.postgres_port || 5432
+const postgresHost = process.env.postgres_host
+
+async function getUpdatedCounter() {
+  const client = await new Client({
+    user: postgresUser,
+    password: postgresPassword,
+    port: postgresPort,
+    host: postgresHost,
+  }).connect();
+  try {
+    const respond = await client.query(getUpdatedCounterQuery);
+    const counter = respond.rows[0].counter;
+    console.log(`Updated counter: ${counter}`);
+    return counter;
+  } catch (err) {
+    console.error(err)
+  } finally {
+    await client.end()
+  }
+}
+
+/*
 const filePath = "/usr/src/app/files/pong.txt"
 
 function saveCounterNewFile(counter) {
@@ -12,27 +39,20 @@ function saveCounterNewFile(counter) {
 		console.log("Saved to file: " + counter)
 	})
 }
-
-// Save counter to file when the server starts
-// only if the file does not exist.
-/*
-if (!fs.existsSync(filePath)) {
-  saveCounterNewFile(counter)
-}
 */
 
 app.get('/pingpong', (req, res) => {
-  counter++;
-  // saveCounterNewFile(counter);
-  res.send("pong " + counter);
+  getUpdatedCounter().then(function(counter) {
+    res.send(`pong ${counter}`);
+  })
 })
 
 app.get('/pings', (req, res) => {
-  counter++;
-  // saveCounterNewFile(counter);
-  res.send(counter.toString());
+  getUpdatedCounter().then(function(counter) {
+    res.send(counter.toString());
+  })
 })
 
 app.listen(PORT, () => {
-  console.log('App listening in port ' + PORT)
+  console.log(`App listening in port ${PORT}`)
 })
