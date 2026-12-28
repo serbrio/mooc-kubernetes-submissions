@@ -17,3 +17,6 @@ spec:
         - name: ping-pong-app 
           image: ping-pong-app:v7
           imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef:
+                name: pingpong-config
