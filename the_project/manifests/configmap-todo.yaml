@@ -6,7 +6,6 @@ metadata:
 data:
   # property-like keys; each key maps to a simple value
   todo_backend_port: "3001"
-  todos_string: '[{"id":1,"todo":"First todo"},{"id":2,"todo":"Second one"},{"id":3,"todo":"The third one"}]'
   todo_backend_path: "/todos"
   todo_backend_service_host: "http://todo-backend-svc"
   todo_backend_service_port: "2345"
@@ -22,4 +21,20 @@ data:
   image_file_name: "image.jpg"
   image_external_source_path: "https://picsum.photos/1200"
 
+  get_todos_query: "SELECT * FROM todos"
+  insert_todo_query: "INSERT INTO todos (todo) VALUES ($1)"
+  postgres_user: "postgres"
+  postgres_password: "example"
+  postgres_port: "5432"
+  postgres_host: "psql-svc"
+
   # file-like keys
+  db_init.sql: |
+    CREATE TABLE IF NOT EXISTS todos (
+      id bigint GENERATED ALWAYS AS IDENTITY,
+      todo varchar(140)
+    );
+    INSERT INTO todos (todo) VALUES 
+      ('First default todo'),
+      ('Second todo example'),
+      ('Third one todo stub');
