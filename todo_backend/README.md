@@ -9,14 +9,20 @@ Build image:
 Import local image to be able to use it locally:
 > k3d image import todo-backend:v1
 
-Apply (create) configmap, if not yet created (which is shared with the project todo-app):
+Reapply (recreate) configmap, if not yet created \
+(which is shared with the project todo-app and has been changed):
 > kubectl apply -f ../the_project/manifests/configmap-todo.yaml
 
-Redeploy application (after certain changes in demployment.yaml):
-> kubectl apply -f manifests/deployment.yaml
+Deploy statefulset and service for postgres container/pod:
+> kubectl apply -f manifests/statefulset-postgresql.yaml
 
-Deploy service, if not yet deployed:
+Deploy todo-backend application and service, if not yet deployed:
+> kubectl apply -f manifests/deployment.yaml \
 > kubectl apply -f manifests/service.yaml
+
+If todo-backend application and service have been deployed before image update, \
+restart deployment, so that newly created image is used:
+> kubectl rollout restart deployment todo-backend-dep
 
 Deploy ingress, if not yet deployed (which is shared with the project todo-app):
 > kubectl apply -f ../the_project/manifests/ingress.yaml
@@ -33,7 +39,13 @@ Execute commands in containers:
 Check persistent volume files (that todo-backend does not write/update any):
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/
 
-How to redeploy todo application, see the following [readme](../the_project/README.md).
+Check postgres DB \
+(that todo-backend app gets todos from and saves them into DB when requested):
+> kubectl run -it --rm --restart=Never --image postgres psql-for-debugging sh \
+> psql -U postgres postgres://psql-svc (password: example) \
+> SELECT * FROM todos;
+
+How to deploy todo application, see the following [readme](../the_project/README.md).
 
 ---
 ***Note.***

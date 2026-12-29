@@ -14,7 +14,7 @@ Import local images to be able to use it locally:
 Apply (create) configmap:
 > kubectl apply -f manifests/configmap-todo.yaml
 
-Redeploy application (after certain changes in demployment.yaml):
+Deploy application:
 > kubectl apply -f manifests/deployment-persistent.yaml
 
 Access todo app via http://localhost:8081
