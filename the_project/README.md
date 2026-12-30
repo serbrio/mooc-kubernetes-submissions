@@ -3,13 +3,15 @@
 Recreate cluster (in case it was deleted):
 > k3d cluster create --port 8082:30080@agent:0 -p 8081:80@loadbalancer --agents 2
 
-Build images of image-finder and image-response containers:
+Build images of image-finder, image-response and random-link-setter containers:
 > docker build -t image-response-app:v0.1 image-response/ \
-> docker build -t image-finder-app:v0.1 image-finder/
+> docker build -t image-finder-app:v0.1 image-finder/ \
+> docker build -t random-link-setter:v1 random-link-setter/
 
 Import local images to be able to use it locally:
 > k3d image import image-response-app:v0.1 \
-> k3d image import image-finder-app:v0.1
+> k3d image import image-finder-app:v0.1 \
+> k3d image import random-link-setter:v1
 
 Apply (create) configmap:
 > kubectl apply -f manifests/configmap-todo.yaml
@@ -17,21 +19,29 @@ Apply (create) configmap:
 Deploy application:
 > kubectl apply -f manifests/deployment-persistent.yaml
 
+Deploy cronjob:
+> kubectl apply -f manifests/cronjob-new-todo.yaml
+
 Access todo app via http://localhost:8081
+
+Check cronjobs and jobs:
+> kubectl get cronjobs \
+> kubectl get jobs
 
 Check logs:
 > kubectl logs todo-dep-... image-finder \
-> kubectl logs todo-dep-... image-response
+> kubectl logs todo-dep-... image-response \
+> kubectl logs todo-backend-dep-...
 
 Execute commands in containers:
-> kubectl exec todo-dep-... -c image-response -- printenv
+> kubectl exec todo-dep-... -c image-response -- printenv \
 > kubectl exec todo-dep-... -c image-response -- nslookup todo-backend-svc
 
 Check persistent volume files:
 > docker exec k3d-k3s-default-agent-0 ls /tmp/kube/ \
 > docker exec k3d-k3s-default-agent-0 cat /tmp/kube/start_time.txt
 
-How to redeploy todo-backend app, see the following [readme](../todo_backend/README.md).
+How to deploy todo-backend app, see the following [readme](../todo_backend/README.md).
 
 ### Might be useful
 
