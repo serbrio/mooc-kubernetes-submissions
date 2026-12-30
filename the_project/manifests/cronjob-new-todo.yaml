@@ -1,0 +1,33 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: new-todo
+  namespace: project
+spec:
+  schedule: "0 * * * *"
+  successfulJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+          - name: new-todo
+            image: random-link-setter:v1
+            imagePullPolicy: IfNotPresent
+            env:
+              - name: BACKEND_SVC_HOST
+                valueFrom: 
+                  configMapKeyRef:
+                    name: todo-config
+                    key: todo_backend_service_host
+              - name: BACKEND_SVC_PORT
+                valueFrom: 
+                  configMapKeyRef:
+                    name: todo-config
+                    key: todo_backend_service_port
+              - name: BACKEND_PATH
+                valueFrom: 
+                  configMapKeyRef:
+                    name: todo-config
+                    key: todo_backend_path
+          restartPolicy: Never
