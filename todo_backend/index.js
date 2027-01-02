@@ -24,10 +24,10 @@ async function getTodos() {
   try {
     const respond = await client.query(getTodosQuery);
     const todos = respond.rows;
-    // console.log(`getTodos() -- JSON.stringify(todos): ${JSON.stringify(todos)}`);
+    console.log(`GET TODOS: ${JSON.stringify(todos)}`);
     return todos;
   } catch (err) {
-    console.error(err)
+    console.error(`GET TODOS ERROR: ${err.message}`);
   } finally {
     await client.end()
   }
@@ -37,8 +37,10 @@ async function insertTodo(todoString) {
   const client = await new Client(clientConfig).connect();
   try {
     const respond = await client.query(insertTodoQuery, [todoString]);
+    console.log(`POST TODO: ${todoString}`);
   } catch (err) {
-    console.error(err)
+    console.error(`POST TODO ERROR: ${err.message}, todo: "${todoString}"`);
+    // console.error(err);
   } finally {
     await client.end()
   }
@@ -46,7 +48,6 @@ async function insertTodo(todoString) {
 
 app.get(PATH, (req, res) => {
   getTodos().then(function(todos) {
-    console.log(`GET -- todos: ${JSON.stringify(todos)}`);
     res.send(todos);
   })
 })
@@ -59,7 +60,6 @@ app.use(express.urlencoded({ extended: true }));
 
 app.post(PATH, (req, res) => {
   const todoString = req.body.todo;
-  console.log(`POST -- request body.todo: ${todoString}`); // parsed request body
   insertTodo(todoString).then()
   res.redirect('/');
 })

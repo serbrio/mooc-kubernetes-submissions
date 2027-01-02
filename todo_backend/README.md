@@ -45,7 +45,8 @@ Check postgres DB \
 > psql -U postgres postgres://psql-svc (password: example) \
 > SELECT * FROM todos;
 
-How to deploy todo application, see the following [readme](../the_project/README.md).
+How to deploy todo application, see the following [readme](../the_project/README.md). \
+How to deploy grafana monitoring in cluster, see the following [readme](../cluster-administration/README-MONITORING.md)
 
 ---
 ***Note.***
